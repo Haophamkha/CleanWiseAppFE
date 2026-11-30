@@ -26,8 +26,10 @@ export function useLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [login, { isLoading }] = useLoginMutation();
-  const [loginWithGoogle, { isLoading: isGoogleLoading }] =
+  const [loginWithGoogle, { isLoading: isGoogleApiLoading }] =
     useLoginWithGoogleMutation();
+  const [isGooglePromptLoading, setGooglePromptLoading] = useState(false);
+  const googlePromptInFlight = useRef(false);
   const dispatch = useAppDispatch();
   const [getProfile] = useLazyGetProfileQuery();
   const [sessionPhase, setSessionPhase] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -86,7 +88,7 @@ export function useLogin() {
   };
 
   const submit = async () => {
-    if (inFlight.current || sessionPhase !== "idle") return;
+    if (inFlight.current || googlePromptInFlight.current || sessionPhase !== "idle") return;
     const result = getLocalizedLoginSchema(t).safeParse({ phone, password });
     if (!result.success) {
       setError(result.error.issues[0].message);
@@ -126,7 +128,26 @@ export function useLogin() {
     }
   };
 
-  const { request, promptAsync } = useGoogleAuth(handleGoogleSuccess);
+  const { request, unavailableReason, promptAsync } = useGoogleAuth(handleGoogleSuccess);
+
+  const submitGoogle = async () => {
+    if (inFlight.current || googlePromptInFlight.current || sessionPhase !== "idle") return;
+    googlePromptInFlight.current = true;
+    setGooglePromptLoading(true);
+    setError("");
+    try {
+      await promptAsync();
+    } catch (e) {
+      const message = e instanceof Error
+        ? e.message
+        : t("Đăng nhập Google thất bại, vui lòng thử lại");
+      setError(message);
+      showErrorToast(t("Đăng nhập Google thất bại"), message);
+    } finally {
+      googlePromptInFlight.current = false;
+      setGooglePromptLoading(false);
+    }
+  };
 
   return {
     phone,
@@ -135,12 +156,13 @@ export function useLogin() {
     setPassword,
     error,
     isLoading,
-    isGoogleLoading,
+    isGoogleLoading: isGooglePromptLoading || isGoogleApiLoading,
     googleReady: request,
+    googleUnavailableReason: unavailableReason,
     sessionPhase,
     retrySession: prepareSession,
     finishSession,
     submit,
-    submitGoogle: () => promptAsync(),
+    submitGoogle,
   };
 }
