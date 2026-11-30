@@ -1333,5 +1333,13 @@
   "Tài khoản đã được xác minh": "Account verified",
   "Xác minh thành công": "Verification successful",
   "CleanWise không nhận mật khẩu hoặc OTP ngân hàng của bạn.": "CleanWise never receives your bank password or OTP.",
-  "Xem thêm": "Show more"
+  "Xem thêm": "Show more",
+  "Vui lòng dùng ứng dụng Android hoặc iOS để đăng nhập Google.": "Please use the Android or iOS app to sign in with Google.",
+  "Đăng nhập Google cần bản build của ứng dụng, không hỗ trợ Expo Go.": "Google sign-in requires an app build and is unavailable in Expo Go.",
+  "Ứng dụng chưa được cấu hình đăng nhập Google.": "Google sign-in has not been configured for this app.",
+  "Bản build chưa có Google Sign-In. Vui lòng cài lại bản build mới.": "This build does not include Google Sign-In. Please install a new app build.",
+  "Dịch vụ Google Play không khả dụng. Vui lòng cập nhật và thử lại.": "Google Play Services is unavailable. Please update it and try again.",
+  "Cấu hình Google của bản build không hợp lệ. Vui lòng kiểm tra OAuth Client ID, package và SHA-1.": "Google configuration for this build is invalid. Please check the OAuth Client ID, package, and SHA-1.",
+  "Không thể mở đăng nhập Google. Vui lòng thử lại.": "Unable to open Google sign-in. Please try again.",
+  "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.": "Google did not return a sign-in token. Please check the Web Client ID."
 }

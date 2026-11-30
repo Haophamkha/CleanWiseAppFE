@@ -1332,5 +1332,13 @@
   "Tài khoản đã được xác minh": "Tài khoản đã được xác minh",
   "Xác minh thành công": "Xác minh thành công",
   "CleanWise không nhận mật khẩu hoặc OTP ngân hàng của bạn.": "CleanWise không nhận mật khẩu hoặc OTP ngân hàng của bạn.",
-  "Xem thêm": "Xem thêm"
+  "Xem thêm": "Xem thêm",
+  "Vui lòng dùng ứng dụng Android hoặc iOS để đăng nhập Google.": "Vui lòng dùng ứng dụng Android hoặc iOS để đăng nhập Google.",
+  "Đăng nhập Google cần bản build của ứng dụng, không hỗ trợ Expo Go.": "Đăng nhập Google cần bản build của ứng dụng, không hỗ trợ Expo Go.",
+  "Ứng dụng chưa được cấu hình đăng nhập Google.": "Ứng dụng chưa được cấu hình đăng nhập Google.",
+  "Bản build chưa có Google Sign-In. Vui lòng cài lại bản build mới.": "Bản build chưa có Google Sign-In. Vui lòng cài lại bản build mới.",
+  "Dịch vụ Google Play không khả dụng. Vui lòng cập nhật và thử lại.": "Dịch vụ Google Play không khả dụng. Vui lòng cập nhật và thử lại.",
+  "Cấu hình Google của bản build không hợp lệ. Vui lòng kiểm tra OAuth Client ID, package và SHA-1.": "Cấu hình Google của bản build không hợp lệ. Vui lòng kiểm tra OAuth Client ID, package và SHA-1.",
+  "Không thể mở đăng nhập Google. Vui lòng thử lại.": "Không thể mở đăng nhập Google. Vui lòng thử lại.",
+  "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.": "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID."
 }

@@ -31,6 +31,7 @@ export default function LoginScreen() {
     isLoading,
     isGoogleLoading,
     googleReady,
+    googleUnavailableReason,
     submit,
     submitGoogle,
     sessionPhase,
@@ -117,6 +118,7 @@ export default function LoginScreen() {
         title={isLoading ? t("Đang đăng nhập...") : t("Đăng nhập")}
         onPress={submit}
         loading={isLoading}
+        disabled={isGoogleLoading}
       />
 
       <OrDivider />
@@ -125,7 +127,7 @@ export default function LoginScreen() {
         variant="outline"
         title={t("Đăng nhập với Google")}
         onPress={submitGoogle}
-        disabled={!googleReady}
+        disabled={!googleReady || isLoading}
         loading={isGoogleLoading}
         left={
           <Image
@@ -135,6 +137,11 @@ export default function LoginScreen() {
           />
         }
       />
+      {googleUnavailableReason ? (
+        <Text style={{ color: COLORS.inkSoft, fontSize: 13, textAlign: "center", marginTop: 8 }}>
+          {googleUnavailableReason}
+        </Text>
+      ) : null}
     </AuthScreen>
     <Modal visible={sessionPhase !== "idle"} animationType="fade" statusBarTranslucent onRequestClose={() => {}}>
       <SessionLoadingScreen
