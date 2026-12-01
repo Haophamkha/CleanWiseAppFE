@@ -6,16 +6,21 @@ import { useTranslation } from "react-i18next";
 export function useGoogleAuth(onSuccess: (idToken: string) => void | Promise<void>) {
   const { t } = useTranslation();
   const unavailableReason =
-    Platform.OS === "web"
-      ? t("Vui lòng dùng ứng dụng Android hoặc iOS để đăng nhập Google.")
-      : isRunningInExpoGo()
+    Platform.OS !== "web" && isRunningInExpoGo()
         ? t("Đăng nhập Google cần bản build của ứng dụng, không hỗ trợ Expo Go.")
         : !ENV.GOOGLE_WEB_CLIENT_ID.trim()
           ? t("Ứng dụng chưa được cấu hình đăng nhập Google.")
           : "";
 
-  const promptAsync = async () => {
+  const promptAsync = async (webCredential?: string) => {
     if (unavailableReason) throw new Error(unavailableReason);
+
+    if (Platform.OS === "web") {
+      // Credentials come from the official GIS button; BE verifies the ID token.
+      if (!webCredential?.trim()) throw new Error(t("Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID."));
+      await onSuccess(webCredential);
+      return;
+    }
 
     // Load only in native builds: importing this module in Expo Go throws.
     let sdk: typeof import("@react-native-google-signin/google-signin");
@@ -30,6 +35,9 @@ export function useGoogleAuth(onSuccess: (idToken: string) => void | Promise<voi
     try {
       GoogleSignin.configure({ webClientId: ENV.GOOGLE_WEB_CLIENT_ID.trim() });
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      // CleanWise logout does not clear the account remembered by the native SDK.
+      // Reset it for explicit login so the user can choose another Google account.
+      await GoogleSignin.signOut();
       const response = await GoogleSignin.signIn();
       if (!isSuccessResponse(response)) return; // User dismissed the account picker.
       idToken = response.data.idToken;

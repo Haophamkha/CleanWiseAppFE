@@ -130,13 +130,13 @@ export function useLogin() {
 
   const { request, unavailableReason, promptAsync } = useGoogleAuth(handleGoogleSuccess);
 
-  const submitGoogle = async () => {
+  const submitGoogle = async (webCredential?: string) => {
     if (inFlight.current || googlePromptInFlight.current || sessionPhase !== "idle") return;
     googlePromptInFlight.current = true;
     setGooglePromptLoading(true);
     setError("");
     try {
-      await promptAsync();
+      await promptAsync(webCredential);
     } catch (e) {
       const message = e instanceof Error
         ? e.message
