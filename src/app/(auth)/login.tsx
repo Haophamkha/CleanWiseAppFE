@@ -10,12 +10,13 @@ import {
   PillInput,
 } from "@/features/auth/components/AuthKit";
 import { SessionLoadingScreen } from "@/features/auth/components/SessionLoadingScreen";
+import { WebGoogleSignIn } from "@/features/auth/components/WebGoogleSignIn";
 import { useLogin } from "@/features/auth/hooks/useLogin";
 import { ROUTES } from "@/config/constants";
 import { useAppSelector } from "@/store/hooks";
 import googleIcon from "@assets/icon/google.png";
 import { Link, Redirect, router } from "expo-router";
-import { Image, Modal, Text, View } from "react-native";
+import { Image, Modal, Platform, Text, View } from "react-native";
 
 export default function LoginScreen() {
   const { t } = useTranslation();
@@ -123,10 +124,14 @@ export default function LoginScreen() {
 
       <OrDivider />
 
-      <PillButton
+      {Platform.OS === "web" ? <WebGoogleSignIn
+        onCredential={submitGoogle}
+        disabled={!googleReady || isLoading || sessionPhase !== "idle"}
+        loading={isGoogleLoading}
+      /> : <PillButton
         variant="outline"
         title={t("Đăng nhập với Google")}
-        onPress={submitGoogle}
+        onPress={() => { void submitGoogle(); }}
         disabled={!googleReady || isLoading}
         loading={isGoogleLoading}
         left={
@@ -136,7 +141,7 @@ export default function LoginScreen() {
             resizeMode="contain"
           />
         }
-      />
+      />}
       {googleUnavailableReason ? (
         <Text style={{ color: COLORS.inkSoft, fontSize: 13, textAlign: "center", marginTop: 8 }}>
           {googleUnavailableReason}

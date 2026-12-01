@@ -1340,5 +1340,8 @@
   "Dịch vụ Google Play không khả dụng. Vui lòng cập nhật và thử lại.": "Dịch vụ Google Play không khả dụng. Vui lòng cập nhật và thử lại.",
   "Cấu hình Google của bản build không hợp lệ. Vui lòng kiểm tra OAuth Client ID, package và SHA-1.": "Cấu hình Google của bản build không hợp lệ. Vui lòng kiểm tra OAuth Client ID, package và SHA-1.",
   "Không thể mở đăng nhập Google. Vui lòng thử lại.": "Không thể mở đăng nhập Google. Vui lòng thử lại.",
-  "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.": "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID."
+  "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.": "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.",
+  "Đang tải đăng nhập Google…": "Đang tải đăng nhập Google…",
+  "Không tải được đăng nhập Google. Kiểm tra kết nối hoặc trình chặn nội dung rồi thử lại.": "Không tải được đăng nhập Google. Kiểm tra kết nối hoặc trình chặn nội dung rồi thử lại.",
+  "Google không trả về mã đăng nhập. Vui lòng thử lại.": "Google không trả về mã đăng nhập. Vui lòng thử lại."
 }

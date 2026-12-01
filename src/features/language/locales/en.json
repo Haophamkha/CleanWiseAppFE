@@ -1341,5 +1341,8 @@
   "Dịch vụ Google Play không khả dụng. Vui lòng cập nhật và thử lại.": "Google Play Services is unavailable. Please update it and try again.",
   "Cấu hình Google của bản build không hợp lệ. Vui lòng kiểm tra OAuth Client ID, package và SHA-1.": "Google configuration for this build is invalid. Please check the OAuth Client ID, package, and SHA-1.",
   "Không thể mở đăng nhập Google. Vui lòng thử lại.": "Unable to open Google sign-in. Please try again.",
-  "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.": "Google did not return a sign-in token. Please check the Web Client ID."
+  "Google không trả về mã đăng nhập. Vui lòng kiểm tra Web Client ID.": "Google did not return a sign-in token. Please check the Web Client ID.",
+  "Đang tải đăng nhập Google…": "Loading Google sign-in…",
+  "Không tải được đăng nhập Google. Kiểm tra kết nối hoặc trình chặn nội dung rồi thử lại.": "Could not load Google sign-in. Check your connection or content blocker and try again.",
+  "Google không trả về mã đăng nhập. Vui lòng thử lại.": "Google did not return a sign-in credential. Please try again."
 }
