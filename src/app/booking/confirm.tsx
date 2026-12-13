@@ -7,6 +7,7 @@ import { RADIUS, SHADOWS } from "@/constants/theme";
 import { AddressSummaryCard } from "@/features/booking/components/AddressSummaryCard";
 import { IconRow } from "@/features/booking/components/IconRow";
 import { PaymentMethodSheet } from "@/features/booking/components/PaymentMethodSheet";
+import { DuplicateBookingModal } from "@/features/booking/components/DuplicateBookingModal";
 import {
   PreferredWorkerInfoModal,
   PreferredWorkerSheet,
@@ -89,6 +90,8 @@ export default function BookingConfirmScreen() {
     paymentModalVisible,
     setPaymentModalVisible,
     confirm,
+    duplicateWarning,
+    dismissDuplicateWarning,
     paymentOptions,
     prepaidOnly,
     favoriteWorkers,
@@ -119,6 +122,8 @@ export default function BookingConfirmScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
+      <DuplicateBookingModal warning={duplicateWarning} busy={isLoading} onCancel={dismissDuplicateWarning}
+        onConfirm={() => void confirm(duplicateWarning?.confirmation_token)} />
       <View className="bg-surface" style={{ paddingTop: insets.top }}>
         <ScreenHeader title={t("Xác nhận và thanh toán")} />
       </View>
@@ -410,7 +415,7 @@ export default function BookingConfirmScreen() {
           style={[SHADOWS.float, { opacity: isLoading ? 0.6 : 1 }]}
           disabled={isLoading}
           activeOpacity={0.85}
-          onPress={confirm}
+          onPress={() => void confirm()}
         >
           <Text className="text-white font-bold text-base">
             {isLoading ? t("Đang đặt dịch vụ...") : t("Đặt dịch vụ")}

@@ -7,6 +7,7 @@ import {
   useGetComplaintDetailQuery,
 } from "@/features/complaint/api/complaintApi";
 import { getComplaintStatusMap } from "@/features/complaint/components/ComplaintCard";
+import { EvidenceAttachments } from "./EvidenceAttachments";
 import { ComplaintWorkflow } from "./ComplaintWorkflow";
 import { getComplaintProgressLabel } from "../utils/complaintProgress";
 import { formatReviewDate } from "@/features/review/utils/reviewFormat";
@@ -14,7 +15,6 @@ import { formatVnd } from "@/utils/currency";
 import { Feather } from "@expo/vector-icons";
 import {
   ActivityIndicator,
-  Image,
   Modal,
   Platform,
   Pressable,
@@ -190,22 +190,7 @@ export function ComplaintDetailModal({
               </View>
             )}
 
-            {data.attachments.length > 0 && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="mt-3"
-              >
-                {data.attachments.map((a) => (
-                  <Image
-                    key={a.id}
-                    source={{ uri: a.file }}
-                    className="w-24 h-24 rounded-xl mr-2"
-                    resizeMode="cover"
-                  />
-                ))}
-              </ScrollView>
-            )}
+            <EvidenceAttachments attachments={data.attachments} />
 
             {data.reporter_role !== "CUSTOMER" && (!!data.resolution_note || refund > 0) && (
               <View className="bg-primary-soft border border-primary-border rounded-2xl p-3.5 mt-4">

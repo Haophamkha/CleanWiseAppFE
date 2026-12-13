@@ -12,6 +12,7 @@ test('RootLayout has no raw JSX text inside providers or Stack',async()=>{
  const mocks={
   '@/features/auth/components/SessionBootstrap':{SessionBootstrap:host('SessionBootstrap')},
   '@/components/common/ConfirmProvider':{ConfirmProvider:host('ConfirmProvider')},
+  '@/components/common/AppAlert':{AlertHost:host('AlertHost')},
   '@/components/common/SuccessSheet':{SuccessSheetProvider:host('SuccessSheetProvider')},
   '@/config/toastConfig':{AppToast:host('AppToast')},
   '@/store/baseApi':{registerAuthDispatch:()=>{}},

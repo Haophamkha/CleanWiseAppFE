@@ -80,6 +80,7 @@ export const complaintApi = baseApi.injectEndpoints({
       ComplaintIssueType[],
       {
         stage?: ComplaintIssueTypeStage;
+        schedule?: number;
       } | void
     >({
       query: (params) => ({
@@ -104,6 +105,7 @@ export const complaintApi = baseApi.injectEndpoints({
         if (body.requested_resolution) {
           formData.append("requested_resolution", body.requested_resolution);
         }
+        if (body.occurred_at) formData.append("occurred_at", body.occurred_at);
 
         if (content) {
           formData.append("content", content);
@@ -117,6 +119,7 @@ export const complaintApi = baseApi.injectEndpoints({
           url: "/api/customer/complaints/",
           method: "POST",
           data: formData,
+          timeout: 120000,
         };
       },
 
@@ -193,7 +196,7 @@ export const complaintApi = baseApi.injectEndpoints({
         form.append("request_id", String(data.request_id));
         if (data.message) form.append("message", data.message);
         for (const photo of attachments) appendPhoto(form, "attachments", photo);
-        return { url, method: "POST", data: form };
+        return { url, method: "POST", data: form, timeout: 120000 };
       },
       transformResponse: unwrap<ComplaintDetail>,
       invalidatesTags: (_result, _error, { id }) => [{ type: "Complaints", id }, "Complaints"],

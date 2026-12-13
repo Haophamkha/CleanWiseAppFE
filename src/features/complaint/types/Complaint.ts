@@ -40,6 +40,9 @@ export type ComplaintSupplementStatus = {
  * /api/customer/complaint-issue-types/
  */
 export type ComplaintIssueType = {
+  sort_order: number;
+  policy_kind: "OTHER" | "QUALITY" | "LOSS" | "DAMAGE" | "WORKER" | "PAYMENT" | "APP";
+  policy: ComplaintPolicy;
   id: number;
   code: string;
   name: string;
@@ -50,6 +53,11 @@ export type ComplaintIssueType = {
   // nếu cần (ví dụ debug), không cần tự lọc lại ở FE.
   applies_to: ComplaintReporterRole | "ANY";
   is_active: boolean;
+};
+
+export type ComplaintPolicy = {
+  hours: number; anchor_label: string; label: string; deadline: string | null;
+  eligible: boolean; reason: string; image_required?: boolean; video_required: boolean;
 };
 
 /**
@@ -167,6 +175,7 @@ export type ComplaintDetail = {
   created_at: string;
 
   attachments: ComplaintAttachment[];
+  policy_snapshot?: ComplaintPolicy;
   requested_resolution?: RequestedResolution | "";
   next_update_at?: string | null;
   supplement?: ComplaintSupplementStatus | null;
@@ -187,6 +196,7 @@ export type ComplaintDetail = {
 };
 
 export type CreateComplaintPayload = {
+  occurred_at?: string;
   booking: number;
   schedule: number;
   issue_type: number;

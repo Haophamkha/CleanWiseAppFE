@@ -169,7 +169,7 @@ export function ComplaintWorkflow({ complaint }: { complaint: ComplaintDetail })
           key={complaint.supplement.request_id}
           complaintId={complaint.id}
           supplement={complaint.supplement}
-          attachmentCount={complaint.attachments.length}
+          attachments={complaint.attachments}
         />
       )}
       {rejected && !reply && (
