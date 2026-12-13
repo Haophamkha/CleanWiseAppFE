@@ -12,7 +12,7 @@ import {
 } from "@/features/booking/api/bookingApi";
 import { useIdempotencyKey } from "@/features/booking/hooks/useIdempotencyKey";
 import { clearBookingDraft } from "@/features/booking/stores/bookingDraftSlice";
-import type { BookingFavoriteWorker } from "@/features/booking/types/Booking";
+import type { BookingFavoriteWorker, DuplicateBookingWarning } from "@/features/booking/types/Booking";
 import {
   DEFAULT_BOOKING_POLICY,
   getBookingTimeRange,
@@ -31,7 +31,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { formatVnd } from "@/utils/currency";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Alert } from "@/components/common/AppAlert";
 
 export type PaymentMethodValue = "CASH" | "BANK_TRANSFER" | "WALLET";
@@ -119,6 +119,8 @@ export function useBookingConfirm() {
   const dispatch = useAppDispatch();
   const draft = useAppSelector((s) => s.bookingDraft);
   const [createBooking, { isLoading }] = useCreateBookingMutation();
+  const [duplicateWarning, setDuplicateWarning] = useState<DuplicateBookingWarning | null>(null);
+  const submitting = useRef(false);
   const { data: wallet } = useGetWalletQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -386,7 +388,8 @@ export function useBookingConfirm() {
   const selectedPaymentMethod =
     paymentOptions.find((m) => m.value === paymentMethod) ?? paymentOptions[0];
 
-  const confirm = async () => {
+  const confirm = async (confirmationToken?: string) => {
+    if (submitting.current) return;
     if (!service) return;
 
     if (!pickupAddress) {
@@ -472,11 +475,14 @@ export function useBookingConfirm() {
             : undefined,
       };
 
+      submitting.current = true;
       const result = await createBooking({
         ...payload,
+        ...(confirmationToken ? { duplicate_confirmation_token: confirmationToken } : {}),
         idempotencyKey: getKey(),
       } as any).unwrap();
       resetKey();
+      setDuplicateWarning(null);
 
       if (paymentMethod === "BANK_TRANSFER") {
         router.replace({
@@ -492,6 +498,10 @@ export function useBookingConfirm() {
       }
     } catch (err: any) {
       if (err?.data) resetKey(); // lỗi từ BE -> lần sau là ý định mới; lỗi mạng giữ key để retry an toàn
+      if (err?.data?.error_code === "BOOKING_CONFIRMATION_REQUIRED") {
+        setDuplicateWarning(err.data.errors);
+        return;
+      }
 
       const voucherError = err?.data?.errors?.voucher_code;
       const paymentError = err?.data?.errors?.payment_method;
@@ -537,6 +547,8 @@ export function useBookingConfirm() {
               .join("\n")
           : Array.isArray(message) ? message.join("\n") : String(message),
       );
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -575,6 +587,8 @@ export function useBookingConfirm() {
     paymentModalVisible,
     setPaymentModalVisible,
     confirm,
+    duplicateWarning,
+    dismissDuplicateWarning: () => setDuplicateWarning(null),
     paymentOptions,
     prepaidOnly,
   };

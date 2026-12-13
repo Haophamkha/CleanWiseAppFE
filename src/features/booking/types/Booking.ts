@@ -10,6 +10,7 @@ export type PaymentStatus =
   | "REFUNDED";
 
 export type CreateBookingRequest = {
+  duplicate_confirmation_token?: string;
   service_id: number;
   address_id: number;
   delivery_address_id?: number;
@@ -18,6 +19,12 @@ export type CreateBookingRequest = {
   voucher_code?: string;
   payment_method: PaymentMethod;
   preferred_worker_id?: number | null;
+};
+
+export type DuplicateBookingWarning = {
+  confirmation_token: string;
+  conflicts: { booking_id: number; booking_code: string; service_name: string;
+    address: string; scheduled_start: string; scheduled_end: string }[];
 };
 
 export type FavoriteWorkerAvailabilityRequest = Pick<

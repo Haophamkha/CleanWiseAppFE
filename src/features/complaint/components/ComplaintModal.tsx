@@ -1,51 +1,26 @@
-import { localizeKnownMessage } from "@/features/language/i18n";
 import { useTranslation } from "react-i18next";
 
 import { useAppTheme } from "@/features/theme/ThemeProvider";
 import {
-  useCreateComplaintMutation,
   useGetComplaintDetailQuery,
   useGetComplaintIssueTypesQuery,
   useGetComplaintsQuery,
 } from "@/features/complaint/api/complaintApi";
-import type {
-  ComplaintStage,
-  PickedFile,
-  RequestedResolution,
-} from "@/features/complaint/types/Complaint";
 
-import { getApiErrorMessage } from "@/utils/apiError";
 import { formatVnd } from "@/utils/currency";
-import { showErrorToast, showSuccessToast } from "@/utils/toast";
 import { Feather } from "@expo/vector-icons";
-import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Modal,
   ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { ComplaintAttachmentPicker } from "./ComplaintAttachmentPicker";
-import { ComplaintWorkflow, requestedResolutions } from "./ComplaintWorkflow";
+import { ComplaintRequestForm } from "./ComplaintRequestForm";
+import { EvidenceAttachments } from "./EvidenceAttachments";
+import { ComplaintWorkflow } from "./ComplaintWorkflow";
 import { getComplaintProgressLabel } from "../utils/complaintProgress";
-
-function getComplaintStage(bookingStatus: string): ComplaintStage | null {
-  switch (bookingStatus) {
-    case "PENDING":
-    case "ASSIGNED":
-      return "BEFORE_SERVICE";
-    case "IN_PROGRESS":
-      return "IN_SERVICE";
-    case "COMPLETED":
-      return "AFTER_SERVICE";
-    default:
-      return null;
-  }
-}
 
 export function ComplaintModal({
   visible,
@@ -64,8 +39,6 @@ export function ComplaintModal({
 }) {
   const { t } = useTranslation();
 
-  const { mode: themeMode } = useAppTheme();
-
   const { COLORS } = useAppTheme();
   const STATUS_BADGE: Record<
   string,
@@ -79,22 +52,11 @@ export function ComplaintModal({
 };
 
 
-  const [issueTypeId, setIssueTypeId] = useState<number | null>(null);
-  const [content, setContent] = useState("");
-  const [requested, setRequested] = useState<RequestedResolution>();
-  const [images, setImages] = useState<PickedFile[]>([]);
-  const [error, setError] = useState("");
-
-  const complaintStage = useMemo(
-    () => getComplaintStage(bookingStatus),
-    [bookingStatus, t],
-  );
-
   // Kiểm tra buổi này đã có khiếu nại chưa
   const { data: existingList, isLoading: isCheckingExisting } =
     useGetComplaintsQuery({ schedule: scheduleId }, { skip: !visible });
 
-  const existingId = existingList?.results?.[0]?.id;
+  const existingId = existingList?.results?.find(item => item.status !== "CANCELLED")?.id;
 
   const { data: existingComplaint, isLoading: isLoadingExisting } =
     useGetComplaintDetailQuery(existingId as number, {
@@ -110,79 +72,11 @@ export function ComplaintModal({
     isLoading: isLoadingIssueTypes,
     isError: isIssueTypeError,
   } = useGetComplaintIssueTypesQuery(
-    complaintStage ? { stage: complaintStage } : undefined,
-    { skip: !visible || !complaintStage || hasExisting },
+    { schedule: scheduleId },
+    { skip: !visible || hasExisting },
   );
 
-  const [createComplaint, { isLoading }] = useCreateComplaintMutation();
-
-  const resetAndClose = () => {
-    setIssueTypeId(null);
-    setContent("");
-    setRequested(undefined);
-    setImages([]);
-    setError("");
-    onClose();
-  };
-
-  useEffect(() => {
-    if (!visible) {
-      setIssueTypeId(null);
-      setContent("");
-      setRequested(undefined);
-      setImages([]);
-      setError("");
-    }
-  }, [visible]);
-
-  const handleSubmit = async () => {
-    if (!complaintStage) {
-      const message =
-        t("Trạng thái đơn dịch vụ hiện tại không cho phép gửi khiếu nại.");
-      setError(message);
-      showErrorToast(t("Không thể gửi phản hồi"), message);
-      return;
-    }
-
-    if (!issueTypeId) {
-      setError(t("Vui lòng chọn lý do phản hồi"));
-      return;
-    }
-
-    if (!content.trim()) {
-      setError(t("Vui lòng mô tả chi tiết vấn đề gặp phải"));
-      return;
-    }
-
-    setError("");
-
-    try {
-      await createComplaint({
-        booking: bookingId,
-        schedule: scheduleId,
-        issue_type: issueTypeId,
-        content: content.trim(),
-        requested_resolution: requested,
-        files: images,
-      }).unwrap();
-
-      showSuccessToast(
-        t("Đã gửi phản hồi"),
-        t("Chúng tôi sẽ xem xét và phản hồi bạn sớm nhất"),
-      );
-
-      resetAndClose();
-      onSuccess?.();
-    } catch (err: any) {
-      const message = getApiErrorMessage(
-        err,
-        t("Gửi phản hồi thất bại, vui lòng thử lại"), t,
-      );
-
-      setError(message);
-      showErrorToast(t("Không thể gửi phản hồi"), message);
-    }
-  };
+  const resetAndClose = () => onClose();
 
   const renderExisting = () => {
     if (isLoadingExisting) {
@@ -233,27 +127,7 @@ export function ComplaintModal({
           {existingComplaint.content || "—"}
         </Text>
 
-        {existingComplaint.attachments.length > 0 && (
-          <>
-            <Text
-              className="text-[13px] font-bold uppercase mb-2"
-              style={{ color: COLORS.textMuted }}
-            >
-              {t("Ảnh minh chứng")}</Text>
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View className="flex-row mb-3" style={{ gap: 10 }}>
-                {existingComplaint.attachments.map((att) => (
-                  <Image
-                    key={att.id}
-                    source={{ uri: att.file }}
-                    style={{ width: 84, height: 84, borderRadius: 16 }}
-                  />
-                ))}
-              </View>
-            </ScrollView>
-          </>
-        )}
+        <EvidenceAttachments attachments={existingComplaint.attachments} />
 
         {existingComplaint.reporter_role !== "CUSTOMER" && existingComplaint.resolution_note && (
           <>
@@ -312,199 +186,11 @@ export function ComplaintModal({
     );
   };
 
-  const renderForm = () => {
-    if (isLoadingIssueTypes) {
-      return (
-        <View className="items-center justify-center py-6">
-          <ActivityIndicator color={COLORS.primary} />
-
-          <Text className="text-[13px] text-ink-muted mt-2">
-            {t("Đang tải danh sách lý do...")}</Text>
-        </View>
-      );
-    }
-
-    if (isIssueTypeError) {
-      return (
-        <View
-          className="rounded-xl px-4 py-3"
-          style={{
-            backgroundColor: COLORS.dangerLight,
-            borderWidth: 1,
-            borderColor: COLORS.dangerLight,
-          }}
-        >
-          <Text className="text-[13px]" style={{ color: COLORS.danger }}>
-            {t("Không tải được danh sách lý do phản hồi.")}</Text>
-        </View>
-      );
-    }
-
-    if (issueTypes.length === 0) {
-      return (
-        <View
-          className="rounded-xl px-4 py-3"
-          style={{
-            backgroundColor: COLORS.canvas,
-            borderWidth: 1,
-            borderColor: COLORS.line,
-          }}
-        >
-          <Text className="text-[13px] text-ink-soft">
-            {t("Hiện chưa có lý do phản hồi phù hợp với trạng thái đơn dịch vụ.")}</Text>
-        </View>
-      );
-    }
-
-    return (
-      <View>
-        <Text
-          className="text-[13px] font-bold uppercase mb-2"
-          style={{ color: COLORS.textMuted, letterSpacing: 0.5 }}
-        >
-          {t("Lý do")}</Text>
-
-        {issueTypes.map((item) => {
-          const selected = issueTypeId === item.id;
-
-          return (
-            <TouchableOpacity
-              key={item.id}
-              onPress={() => {
-                setIssueTypeId(item.id);
-                setError("");
-              }}
-              activeOpacity={0.85}
-              className="rounded-2xl px-4 py-3.5 mb-2.5 flex-row items-center"
-              style={{
-                backgroundColor: selected ? COLORS.dangerLight : COLORS.surface,
-                borderWidth: selected ? 2 : 1,
-                borderColor: selected ? COLORS.danger : COLORS.line,
-                shadowColor: selected ? COLORS.danger : "transparent",
-                shadowOpacity: selected ? 0.15 : 0,
-                shadowRadius: 6,
-                shadowOffset: { width: 0, height: 2 },
-                elevation: selected ? 2 : 0,
-              }}
-            >
-              <View
-                className="w-5 h-5 rounded-full items-center justify-center mr-3"
-                style={{
-                  borderWidth: 2,
-                  borderColor: selected ? COLORS.danger : COLORS.line,
-                  backgroundColor: selected ? COLORS.dangerFill : "transparent",
-                }}
-              >
-                {selected && <Feather name="check" size={12} color="#fff" />}
-              </View>
-
-              <View className="flex-1">
-                <Text
-                  className="text-[14.5px] font-bold"
-                  style={{
-                    color: selected ? COLORS.danger : COLORS.text,
-                  }}
-                >
-                  {item.name}
-                </Text>
-
-                {!!item.description && (
-                  <Text
-                    className="text-[12px] mt-0.5"
-                    style={{ color: COLORS.textMuted }}
-                  >
-                    {item.description}
-                  </Text>
-                )}
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-
-        <Text
-          className="text-[13px] font-bold uppercase mb-2 mt-3"
-          style={{ color: COLORS.textMuted, letterSpacing: 0.5 }}
-        >
-          {t("Mô tả chi tiết")}</Text>
-
-        <TextInput keyboardAppearance={themeMode}
-          className="rounded-xl px-4 py-3 text-[15px]"
-          style={{
-            backgroundColor: COLORS.background,
-            borderWidth: 1,
-            borderColor: COLORS.border,
-            color: COLORS.text,
-            minHeight: 110,
-            textAlignVertical: "top",
-          }}
-          placeholder={t("Mô tả cụ thể vấn đề bạn gặp phải...")}
-          placeholderTextColor={COLORS.inkMuted}
-          multiline
-          value={content}
-          onChangeText={(value) => {
-            setContent(value);
-            if (error) setError("");
-          }}
-          maxLength={1000}
-        />
-
-        <Text className="text-[11px] text-ink-muted text-right mt-1">
-          {content.length}/1000
-        </Text>
-
-        <Text
-          className="text-[13px] font-bold uppercase mb-2 mt-4"
-          style={{ color: COLORS.textMuted, letterSpacing: 0.5 }}
-        >
-          {t("Ảnh minh chứng (không bắt buộc)")}</Text>
-
-        <ComplaintAttachmentPicker
-          images={images}
-          onChange={setImages}
-          disabled={isLoading}
-        />
-
-        <Text className="mt-4 mb-2 text-[13px] font-bold uppercase text-ink-muted">{t("Mong muốn xử lý")}</Text>
-        <View className="flex-row flex-wrap gap-2">
-          {(Object.keys(requestedResolutions) as RequestedResolution[]).map((choice) => (
-            <TouchableOpacity key={choice} accessibilityRole="button"
-              accessibilityState={{ selected: requested === choice }}
-              onPress={() => setRequested(choice)}
-              className={`rounded-xl border px-3 py-2 ${requested === choice ? "border-primary-border bg-primary-soft" : "border-line bg-surface"}`}>
-              <Text className="text-sm font-semibold text-ink">{t(requestedResolutions[choice])}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {!!error && (
-          <Text className="text-[13px] mt-3" style={{ color: COLORS.danger }}>
-            {localizeKnownMessage(error, t)}
-          </Text>
-        )}
-
-        <TouchableOpacity
-          onPress={handleSubmit}
-          disabled={isLoading || isLoadingIssueTypes || issueTypes.length === 0}
-          activeOpacity={0.85}
-          className="rounded-2xl py-4 items-center mt-5 mb-3"
-          style={{
-            backgroundColor: COLORS.dangerFill,
-            opacity:
-              isLoading || isLoadingIssueTypes || issueTypes.length === 0
-                ? 0.7
-                : 1,
-          }}
-        >
-          {isLoading ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text className="text-white font-bold text-[15px]">
-              {t("Gửi phản hồi")}</Text>
-          )}
-        </TouchableOpacity>
-      </View>
-    );
-  };
+  const renderForm = () => visible ? <ComplaintRequestForm key={`${bookingId}-${scheduleId}`}
+    issues={issueTypes} loading={isLoadingIssueTypes} failed={isIssueTypeError}
+    bookingId={bookingId} scheduleId={scheduleId}
+    onSuccess={() => { onSuccess?.(); resetAndClose(); }}
+  /> : null;
 
   return (
     <Modal
@@ -578,7 +264,7 @@ export function ComplaintModal({
                     color: COLORS.text,
                   }}
                 >
-                  {hasExisting ? t("Khiếu nại đã gửi") : t("Gửi phản hồi")}
+                  {hasExisting ? t("Khiếu nại đã gửi") : t("Gửi khiếu nại")}
                 </Text>
 
                 <Text

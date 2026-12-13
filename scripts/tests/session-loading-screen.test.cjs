@@ -19,13 +19,14 @@ for(const mode of ['light','dark'])for(const phase of ['loading','error','succes
   const timers=[];let completed=0;const finish=()=>{completed++};
   const {SessionLoadingScreen}=load('src/features/auth/components/SessionLoadingScreen.tsx',{
    '@/constants/theme':{ON_DARK},
+   '@assets/images/logo-mark.png':1,
    '@/features/theme/ThemeProvider':{useAppTheme:()=>theme},
    '@expo/vector-icons/Feather':{__esModule:true,default:host('Icon')},
    'expo-status-bar':{StatusBar:()=>null},
    'expo-linear-gradient':{LinearGradient:host('Gradient')},
    'react-i18next':{useTranslation:()=>({t:x=>x})},
    'react-native':{Platform:{select:values=>values.android},
-    ActivityIndicator:host('Spinner'),Text:host('Text'),View:host('View'),ScrollView:host('ScrollView'),TouchableOpacity:host('Button'),
+    ActivityIndicator:host('Spinner'),Image:host('Image'),Text:host('Text'),View:host('View'),ScrollView:host('ScrollView'),TouchableOpacity:host('Button'),
     Animated:{Value,View:host('AnimatedView'),loop:animation,timing:animation,spring:animation},
     Easing:{linear:x=>x},BackHandler:{addEventListener:()=>({remove(){}})},
     StyleSheet:{create:x=>x,absoluteFill:{}},useWindowDimensions:()=>({width:390,height:844}),
@@ -42,8 +43,8 @@ for(const mode of ['light','dark'])for(const phase of ['loading','error','succes
    }
    inspect(tree.toJSON());
    const gradients=tree.root.findAllByType('Gradient');
-   assert.ok(gradients[0].props.colors.includes(theme.COLORS.primaryFillDark));
-   assert.ok(gradients[1].props.colors.includes(theme.COLORS.primaryFillDark));
+   assert.ok(gradients.length>=1);
+   for(const gradient of gradients)assert.ok(gradient.props.colors.includes(theme.COLORS.primaryFillDark));
    for(const color of gradients.flatMap(g=>g.props.colors).filter(c=>c!==theme.COLORS.canvas)){
     const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
     assert.ok(g>r && g>b,`Expected green theme, received ${color}`);
