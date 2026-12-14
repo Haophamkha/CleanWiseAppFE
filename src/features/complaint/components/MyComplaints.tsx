@@ -24,7 +24,7 @@ function getLocalizedFilters(translateText = defaultTranslate): { key: Complaint
     { key: "ALL", label: translateText("Tất cả") },
     { key: "PENDING", label: translateText("Chờ xử lý") },
     { key: "IN_REVIEW", label: translateText("Đang xem xét") },
-    { key: "RESOLVED", label: translateText("Đã giải quyết") },
+    { key: "RESOLVED", label: translateText("Đã xử lý") },
     { key: "REJECTED", label: translateText("Bị từ chối") },
     { key: "CANCELLED", label: translateText("Đã hủy") },
   ];
