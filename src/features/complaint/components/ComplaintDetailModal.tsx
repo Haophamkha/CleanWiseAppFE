@@ -9,6 +9,7 @@ import {
 import { getComplaintStatusMap } from "@/features/complaint/components/ComplaintCard";
 import { EvidenceAttachments } from "./EvidenceAttachments";
 import { ComplaintWorkflow } from "./ComplaintWorkflow";
+import { ComplaintDeadline } from "./ComplaintDeadline";
 import { getComplaintProgressLabel } from "../utils/complaintProgress";
 import { formatReviewDate } from "@/features/review/utils/reviewFormat";
 import { formatVnd } from "@/utils/currency";
@@ -174,6 +175,7 @@ export function ComplaintDetailModal({
               {t("Gửi lúc")}{" "}{formatReviewDate(data.created_at, t)}
             </Text>
 
+            <ComplaintDeadline sla={data.sla} />
             {!!data.worker_name && (
               <Text className="text-ink-soft text-sm mt-3">
                 {t("Nhân viên liên quan:")}{" "}{data.worker_name}

@@ -12,6 +12,7 @@ import { formatReviewDate } from "@/features/review/utils/reviewFormat";
 import { Feather } from "@expo/vector-icons";
 import { Platform, Text, TouchableOpacity, View } from "react-native";
 import { getComplaintProgressLabel } from "../utils/complaintProgress";
+import { ComplaintDeadline } from "./ComplaintDeadline";
 
 const MONO = Platform.select({
   ios: "Menlo",
@@ -45,11 +46,11 @@ export function getComplaintStatusMap(COLORS: ThemeColors, translateText = defau
     hint: translateText("CleanWise đang xem xét khiếu nại của bạn."),
   },
   RESOLVED: {
-    label: translateText("Đã giải quyết"),
+    label: translateText("Đã xử lý"),
     color: COLORS.success,
     bg: COLORS.successLight,
     icon: "check-circle",
-    hint: translateText("Khiếu nại đã được giải quyết."),
+    hint: translateText("Khiếu nại đã được xử lý."),
   },
   REJECTED: {
     label: translateText("Bị từ chối"),
@@ -167,6 +168,7 @@ export function ComplaintCard({
           </View>
         </View>
 
+        <ComplaintDeadline sla={item.sla} />
         <View style={{ marginTop: 12, flexDirection: "row", alignItems: "center" }}>
           <Text numberOfLines={2} style={{ flex: 1, marginRight: 8, fontSize: 12.5, fontWeight: "600", color: meta.color }}>
             {meta.hint}

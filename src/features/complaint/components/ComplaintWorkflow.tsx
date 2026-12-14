@@ -46,7 +46,7 @@ export function ComplaintWorkflow({ complaint }: { complaint: ComplaintDetail })
   const showProposal = !!proposal && (inReview || (complaint.status === "RESOLVED" && proposal.status === "COMPLETED"));
   const latestSupportMessage = update?.message;
   const title = terminal
-    ? rejected ? t("Kết quả xem xét") : t("Khiếu nại đã được giải quyết.")
+    ? rejected ? t("Kết quả xem xét") : t("Khiếu nại đã được xử lý.")
     : update?.kind === "ACK" ? t("Phản hồi từ CleanWise")
     : showProposal ? t("Phương án xử lý")
     : t(complaint.status === "CANCELLED" ? "Đã hủy" : complaint.status === "IN_REVIEW" ? "Đang xem xét" : "Đã gửi khiếu nại");

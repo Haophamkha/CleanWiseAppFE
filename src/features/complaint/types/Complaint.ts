@@ -92,6 +92,7 @@ export type CreateComplaintRequest = {
  * Complaint trong danh sách.
  */
 export type ComplaintListItem = {
+  sla?: { status: string; stage_label: string; due_at: string | null; urgent: boolean; response_due_at: string; decision_due_at: string } | null;
   id: number;
   code?: string | null;
   booking: number;
@@ -137,6 +138,7 @@ export type ComplaintListResponse = {
  * `worker`/`worker_name` (nhân viên liên quan tới khiếu nại, có thể null).
  */
 export type ComplaintDetail = {
+  sla?: ComplaintListItem["sla"];
   id: number;
   code?: string | null;
 
