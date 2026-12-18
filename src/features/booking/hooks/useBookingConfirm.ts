@@ -11,7 +11,6 @@ import {
   useGetFavoriteWorkerAvailabilityQuery,
 } from "@/features/booking/api/bookingApi";
 import { useIdempotencyKey } from "@/features/booking/hooks/useIdempotencyKey";
-import { clearBookingDraft } from "@/features/booking/stores/bookingDraftSlice";
 import type { BookingFavoriteWorker, DuplicateBookingWarning } from "@/features/booking/types/Booking";
 import {
   DEFAULT_BOOKING_POLICY,
@@ -27,7 +26,7 @@ import type {
   ValidateVoucherResponse,
 } from "@/features/voucher/types/Voucher";
 import { useGetWalletQuery } from "@/features/wallet/api/walletApi";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppSelector } from "@/store/hooks";
 import { formatVnd } from "@/utils/currency";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { router } from "expo-router";
@@ -35,6 +34,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { Alert } from "@/components/common/AppAlert";
 
 export type PaymentMethodValue = "CASH" | "BANK_TRANSFER" | "WALLET";
+export type BookingSubmissionPhase = "idle" | "submitting" | "navigating" | "uncertain";
 export type PaymentOption = {
   value: PaymentMethodValue;
   label: string;
@@ -116,9 +116,10 @@ const formatTime = (d: Date, translateText = defaultTranslate) =>
 export function useBookingConfirm() {
   const { t } = useTranslation();
 
-  const dispatch = useAppDispatch();
   const draft = useAppSelector((s) => s.bookingDraft);
-  const [createBooking, { isLoading }] = useCreateBookingMutation();
+  const [createBooking, { isLoading: mutationLoading }] = useCreateBookingMutation();
+  const [submissionPhase, setSubmissionPhase] = useState<BookingSubmissionPhase>("idle");
+  const isLoading = mutationLoading || submissionPhase === "submitting" || submissionPhase === "navigating";
   const [duplicateWarning, setDuplicateWarning] = useState<DuplicateBookingWarning | null>(null);
   const submitting = useRef(false);
   const { data: wallet } = useGetWalletQuery(undefined, {
@@ -476,6 +477,7 @@ export function useBookingConfirm() {
       };
 
       submitting.current = true;
+      setSubmissionPhase("submitting");
       const result = await createBooking({
         ...payload,
         ...(confirmationToken ? { duplicate_confirmation_token: confirmationToken } : {}),
@@ -483,6 +485,7 @@ export function useBookingConfirm() {
       } as any).unwrap();
       resetKey();
       setDuplicateWarning(null);
+      setSubmissionPhase("navigating");
 
       if (paymentMethod === "BANK_TRANSFER") {
         router.replace({
@@ -490,14 +493,22 @@ export function useBookingConfirm() {
           params: { bookingId: String(result.id), code: result.booking_code },
         });
       } else {
-        dispatch(clearBookingDraft());
         router.replace({
           pathname: "/booking/success",
           params: { code: result.booking_code },
         });
       }
     } catch (err: any) {
-      if (err?.data) resetKey(); // lỗi từ BE -> lần sau là ý định mới; lỗi mạng giữ key để retry an toàn
+      // A timeout/5xx does not prove that the server failed to create the order.
+      // Keep the draft and block another submission until the customer checks their orders.
+      if (typeof err?.status !== "number" || err.status >= 500 || err.status === 408 ||
+          err?.data?.error_code === "IDEMPOTENCY_PROCESSING") {
+        setSubmissionPhase("uncertain");
+        return;
+      }
+      submitting.current = false;
+      setSubmissionPhase("idle");
+      resetKey();
       if (err?.data?.error_code === "BOOKING_CONFIRMATION_REQUIRED") {
         setDuplicateWarning(err.data.errors);
         return;
@@ -547,8 +558,6 @@ export function useBookingConfirm() {
               .join("\n")
           : Array.isArray(message) ? message.join("\n") : String(message),
       );
-    } finally {
-      submitting.current = false;
     }
   };
 
@@ -556,6 +565,8 @@ export function useBookingConfirm() {
     service,
     values,
     isLoading,
+    submissionPhase,
+    viewOrders: () => router.replace("/(tabs)/booking"),
     isMovingService,
     pickupAddress,
     deliveryAddress,

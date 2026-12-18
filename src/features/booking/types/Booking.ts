@@ -102,6 +102,7 @@ export type BookingPayment = {
 
 export type BookingListItem = {
   id: number;
+  next_schedule_start?: string | null;
   booking_code: string;
   service_name: string;
   status: BookingStatus;

@@ -2,10 +2,13 @@ import { useTranslation } from "react-i18next";
 
 import { RADIUS, SHADOWS } from "@/constants/theme";
 import { BookingCodeCard } from "@/features/booking/components/BookingCodeCard";
+import { clearBookingDraft } from "@/features/booking/stores/bookingDraftSlice";
+import { useAppDispatch } from "@/store/hooks";
 import { IconRow } from "@/features/booking/components/IconRow";
 import { useAppTheme } from "@/features/theme/ThemeProvider";
 import { Feather } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 
 const Notch = ({ side }: { side: "left" | "right" }) => (
@@ -21,6 +24,10 @@ export default function BookingSuccessScreen() {
   const { COLORS } = useAppTheme();
 
   const { code } = useLocalSearchParams<{ code: string }>();
+  const dispatch = useAppDispatch();
+  useFocusEffect(useCallback(() => {
+    if (code) dispatch(clearBookingDraft());
+  }, [code, dispatch]));
 
   return (
     <View className="flex-1 bg-canvas">
