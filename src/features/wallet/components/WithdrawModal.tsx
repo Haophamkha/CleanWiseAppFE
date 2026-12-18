@@ -135,6 +135,14 @@ export function WithdrawModal({ visible, balance, onClose }: Props) {
           {formatVnd(w.submittedAmount, t)}.
         </Text>
 
+        {!!w.selected && (
+          <View style={{ backgroundColor: COLORS.canvas, borderRadius: 14, padding: 14, marginBottom: 16 }}>
+            <Text style={{ color: COLORS.inkSoft, fontSize: 12 }}>{t("Tài khoản nhận tiền")}</Text>
+            <Text style={{ color: COLORS.ink, fontWeight: "700", marginTop: 4 }}>{w.selected.bank_name} {w.selected.account_number_masked}</Text>
+            <Text style={{ color: COLORS.inkSoft, marginTop: 4 }}>{w.selected.account_holder_name}</Text>
+          </View>
+        )}
+
         <OtpInput value={w.otp} onChange={w.setOtp} invalid={!!w.errorText} />
         <ErrorBox text={w.errorText} />
 

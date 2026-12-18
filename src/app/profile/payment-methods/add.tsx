@@ -7,8 +7,6 @@ import {
     useCreateBankPaymentMethodMutation,
     useGetBankCatalogQuery,
     useGetPaymentMethodOptionsQuery,
-    useStartBankAccountVerificationMutation,
-    useConfirmBankAccountVerificationMutation,
 } from "@/features/payment/api/paymentMethodApi";
 import BankPickerModal from "@/features/payment/components/BankPickerModal";
 import type {
@@ -22,7 +20,6 @@ import { useMemo, useState } from "react";
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
-    Modal,
     Platform,
     ScrollView,
     Switch,
@@ -67,10 +64,6 @@ export default function AddCustomerPaymentMethodScreen() {
   const [accountNumber, setAccountNumber] = useState("");
   const [showAccountNumber, setShowAccountNumber] = useState(false);
   const [accountHolderName, setAccountHolderName] = useState("");
-  const [identity, setIdentity] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpMethodId, setOtpMethodId] = useState<number | null>(null);
   const [displayName, setDisplayName] = useState("");
   const [isDefault, setIsDefault] = useState(false);
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -86,12 +79,6 @@ export default function AddCustomerPaymentMethodScreen() {
   } = useGetBankCatalogQuery(undefined, { skip: step !== "bank-form" });
   const [createBankMethod, { isLoading: isSaving }] =
     useCreateBankPaymentMethodMutation();
-  const [startVerification, { isLoading: isStartingVerification }] =
-    useStartBankAccountVerificationMutation();
-  const [confirmVerification, { isLoading: isConfirming }] =
-    useConfirmBankAccountVerificationMutation();
-  const isBusy = isSaving || isStartingVerification || isConfirming;
-
   const visibleOptions = useMemo<PaymentMethodOption[]>(
     () =>
       options.length
@@ -109,7 +96,7 @@ export default function AddCustomerPaymentMethodScreen() {
   );
 
   const handleBack = () => {
-    if (isBusy) return;
+    if (isSaving) return;
     if (step === "bank-form") {
       setStep("options");
       setError("");
@@ -138,16 +125,9 @@ export default function AddCustomerPaymentMethodScreen() {
     if (accountHolderName.trim().length < 2) {
       return setError(t("Vui lòng nhập tên chủ tài khoản."));
     }
-    if (!/^\d{9,14}$/.test(identity)) {
-      return setError(t("CCCD/CMND Sandbox phải gồm từ 9 đến 14 chữ số."));
-    }
-    if (!/^0\d{9}$/.test(mobile)) {
-      return setError(t("Số điện thoại Sandbox phải gồm 10 chữ số và bắt đầu bằng 0."));
-    }
-
     setError("");
     try {
-      const method = await createBankMethod({
+      await createBankMethod({
         bank_bin: selectedBank.bin,
         bank_code: selectedBank.code,
         bank_name: selectedBank.short_name || selectedBank.name,
@@ -157,36 +137,9 @@ export default function AddCustomerPaymentMethodScreen() {
         is_default: isDefault,
       }).unwrap();
       showSuccessToast(t("Đã thêm tài khoản ngân hàng"));
-      try {
-        const result = await startVerification({ id: method.id, identity, mobile }).unwrap();
-        if (result.requires_otp) {
-          setOtpMethodId(method.id);
-          return;
-        }
-      } catch (verificationError: any) {
-        Alert.alert(
-          t("Tài khoản đã được lưu"),
-          verificationError?.data?.message ??
-            t("Không thể bắt đầu xác minh. Bạn có thể thử lại trong danh sách tài khoản."),
-          [{ text: t("Để sau"), onPress: () => router.back() }],
-        );
-        return;
-      }
       router.back();
     } catch (requestError) {
       setError(getFirstError(requestError, t));
-    }
-  };
-
-  const handleConfirmOtp = async () => {
-    if (!otpMethodId) return;
-    try {
-      await confirmVerification({ id: otpMethodId, otp }).unwrap();
-      showSuccessToast(t("Xác minh Sandbox TINGEE thành công"));
-      setOtpMethodId(null);
-      router.back();
-    } catch (verificationError: any) {
-      Alert.alert(t("OTP chưa hợp lệ"), verificationError?.data?.message ?? t("Vui lòng thử lại."));
     }
   };
 
@@ -200,7 +153,7 @@ export default function AddCustomerPaymentMethodScreen() {
           <TouchableOpacity
             onPress={handleBack}
             className="w-9 h-9 rounded-full bg-canvas items-center justify-center mr-3"
-            disabled={isBusy}
+            disabled={isSaving}
           >
             <Feather name="arrow-left" size={21} color="#111827" />
           </TouchableOpacity>
@@ -273,7 +226,7 @@ export default function AddCustomerPaymentMethodScreen() {
               <View className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 mb-6 flex-row">
                 <Feather name="shield" size={19} color={PRIMARY} />
                 <Text className="flex-1 text-emerald-800 text-sm leading-5 ml-3">
-                  {t("Dùng dữ liệu giả lập TINGEE Sandbox và nhập OTP test. Không nhập mật khẩu hoặc OTP ngân hàng thật.")}</Text>
+                  {t("Kiểm tra kỹ ngân hàng, số tài khoản và tên chủ tài khoản trước khi lưu.")}</Text>
               </View>
 
               <Text className="text-ink font-medium mb-1">{t("Ngân hàng")}</Text>
@@ -348,18 +301,6 @@ export default function AddCustomerPaymentMethodScreen() {
                 />
               </View>
 
-              <Text className="text-ink font-medium mb-1">{t("CCCD/CMND Sandbox")}</Text>
-              <View className="flex-row items-center border border-line bg-canvas rounded-2xl px-4 mb-4">
-                <Feather name="user-check" size={18} color={COLORS.inkMuted} />
-                <TextInput keyboardAppearance={themeMode} className="flex-1 ml-3 py-3.5 text-ink" placeholder={t("Mã định danh trong kịch bản test")} value={identity} onChangeText={setIdentity} keyboardType="number-pad" maxLength={14} />
-              </View>
-
-              <Text className="text-ink font-medium mb-1">{t("Số điện thoại Sandbox")}</Text>
-              <View className="flex-row items-center border border-line bg-canvas rounded-2xl px-4 mb-4">
-                <Feather name="smartphone" size={18} color={COLORS.inkMuted} />
-                <TextInput keyboardAppearance={themeMode} className="flex-1 ml-3 py-3.5 text-ink" placeholder={t("Số điện thoại trong kịch bản test")} value={mobile} onChangeText={setMobile} keyboardType="phone-pad" maxLength={10} />
-              </View>
-
               <Text className="text-ink font-medium mb-1">
                 {t("Tên gợi nhớ (không bắt buộc)")}</Text>
               <View className="flex-row items-center border border-line bg-canvas rounded-2xl px-4 mb-5">
@@ -402,16 +343,16 @@ export default function AddCustomerPaymentMethodScreen() {
             <View className="px-5 pt-3 pb-7 border-t border-line bg-surface">
               <TouchableOpacity
                 className="rounded-2xl py-4 items-center bg-emerald-700"
-                style={{ opacity: isBusy ? 0.6 : 1 }}
+                style={{ opacity: isSaving ? 0.6 : 1 }}
                 onPress={handleSubmit}
-                disabled={isBusy}
+                disabled={isSaving}
                 activeOpacity={0.8}
               >
                 {isSaving ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
                   <Text className="text-white font-bold text-base">
-                    {t("Lưu và xác minh")}</Text>
+                    {t("Lưu tài khoản")}</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -428,19 +369,6 @@ export default function AddCustomerPaymentMethodScreen() {
             setError("");
           }}
         />
-        <Modal visible={otpMethodId !== null} transparent animationType="fade" onRequestClose={() => setOtpMethodId(null)}>
-          <View className="flex-1 bg-black/40 justify-center px-6">
-            <View className="bg-surface rounded-3xl p-5">
-              <Text className="text-ink text-lg font-bold">{t("Nhập OTP Sandbox")}</Text>
-              <Text className="text-ink-soft mt-2 leading-5">{t("Nhập mã OTP giả lập của kịch bản TINGEE.")}</Text>
-              <TextInput keyboardAppearance={themeMode} className="border border-line rounded-2xl px-4 py-3 mt-4 text-ink" keyboardType="number-pad" value={otp} onChangeText={(value) => setOtp(value.replace(/\D/g, "").slice(0, 8))} placeholder={t("Mã OTP")} maxLength={8} />
-              <View className="flex-row mt-5">
-                <TouchableOpacity className="flex-1 py-3 items-center" onPress={() => setOtpMethodId(null)}><Text className="text-ink-soft font-semibold">{t("Để sau")}</Text></TouchableOpacity>
-                <TouchableOpacity className="flex-1 py-3 items-center bg-emerald-700 rounded-xl" onPress={handleConfirmOtp} disabled={isConfirming || otp.length < 4}><Text className="text-white font-bold">{isConfirming ? t("Đang kiểm tra...") : t("Xác nhận")}</Text></TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        </Modal>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
