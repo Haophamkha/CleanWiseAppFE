@@ -8,6 +8,7 @@ import { AddressSummaryCard } from "@/features/booking/components/AddressSummary
 import { IconRow } from "@/features/booking/components/IconRow";
 import { PaymentMethodSheet } from "@/features/booking/components/PaymentMethodSheet";
 import { DuplicateBookingModal } from "@/features/booking/components/DuplicateBookingModal";
+import { BookingSubmissionOverlay } from "@/features/booking/components/BookingSubmissionOverlay";
 import {
   PreferredWorkerInfoModal,
   PreferredWorkerSheet,
@@ -19,6 +20,7 @@ import { BookingVoucherModal } from "@/features/voucher/components/BookingVouche
 import { formatVnd } from "@/utils/currency";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -63,10 +65,13 @@ export default function BookingConfirmScreen() {
   const { COLORS } = useAppTheme();
 
   const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const {
     service,
     values,
     isLoading,
+    submissionPhase,
+    viewOrders,
     isMovingService,
     pickupAddress,
     deliveryAddress,
@@ -106,8 +111,11 @@ export default function BookingConfirmScreen() {
 
   const [workerModalVisible, setWorkerModalVisible] = useState(false);
   const [infoVisible, setInfoVisible] = useState(false);
+  const submissionOverlay = <BookingSubmissionOverlay phase={submissionPhase} focused={focused} onViewOrders={viewOrders} />;
 
   if (!service) {
+    // The destination clears the draft on focus; the outgoing screen may still render during its transition.
+    if (submissionPhase !== "idle") return <View className="flex-1 bg-canvas">{submissionOverlay}</View>;
     return (
       <View className="flex-1 justify-center bg-canvas">
         <EmptyState
@@ -125,7 +133,7 @@ export default function BookingConfirmScreen() {
       <DuplicateBookingModal warning={duplicateWarning} busy={isLoading} onCancel={dismissDuplicateWarning}
         onConfirm={() => void confirm(duplicateWarning?.confirmation_token)} />
       <View className="bg-surface" style={{ paddingTop: insets.top }}>
-        <ScreenHeader title={t("Xác nhận và thanh toán")} />
+        <ScreenHeader title={t("Xác nhận và thanh toán")} disabled={submissionPhase !== "idle"} />
       </View>
 
       <ScrollView
@@ -459,6 +467,7 @@ export default function BookingConfirmScreen() {
         visible={infoVisible}
         onClose={() => setInfoVisible(false)}
       />
+      {submissionOverlay}
     </View>
   );
 }

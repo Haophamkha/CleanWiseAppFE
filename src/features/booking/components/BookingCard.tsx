@@ -26,7 +26,6 @@ type BookingCardData = BookingListItem & {
   service_icon?: string | null;
   service_code?: string;
   section_code?: string;
-  next_schedule_start?: string | null;
   address_summary?: string | null;
   worker_name?: string | null;
   done_sessions?: number;
@@ -35,18 +34,10 @@ type BookingCardData = BookingListItem & {
 
 const dateText = (iso: string, translateText = defaultTranslate) =>
   new Date(iso).toLocaleDateString(getLocale(translateText), {
+    timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-  });
-
-const dateTimeText = (iso: string, translateText = defaultTranslate) =>
-  new Date(iso).toLocaleString(getLocale(translateText), {
-    weekday: "short",
-    day: "2-digit",
-    month: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 
 export function BookingCard({ item }: { item: BookingCardData }) {
@@ -130,7 +121,7 @@ export function BookingCard({ item }: { item: BookingCardData }) {
           </View>
         </View>
 
-        {/* Vùng 2: ngày giờ + mã đơn (khối nền nhạt, 2 cột) */}
+        {/* Vùng 2: ngày làm + mã đơn (khối nền nhạt, 2 cột) */}
         <View
           className="bg-canvas flex-row"
           style={{
@@ -145,7 +136,7 @@ export function BookingCard({ item }: { item: BookingCardData }) {
               className="text-ink-muted font-bold"
               style={{ fontSize: 10, letterSpacing: 0.6 }}
             >
-              {item.next_schedule_start ? t("LỊCH LÀM") : t("NGÀY ĐẶT")}
+              {t("LỊCH LÀM")}
             </Text>
             <View className="flex-row items-center" style={{ marginTop: 3 }}>
               <Feather name="calendar" size={12} color={COLORS.primary} />
@@ -155,8 +146,8 @@ export function BookingCard({ item }: { item: BookingCardData }) {
                 numberOfLines={1}
               >
                 {item.next_schedule_start
-                  ? dateTimeText(item.next_schedule_start, t)
-                  : dateText(item.created_at, t)}
+                  ? dateText(item.next_schedule_start, t)
+                  : t("Chưa có lịch")}
               </Text>
             </View>
           </View>

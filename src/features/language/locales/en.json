@@ -1,5 +1,10 @@
 {
+  "Đang xác nhận lịch của bạn…": "Confirming your booking…",
+  "Vui lòng chờ trong giây lát.": "Please wait a moment.",
+  "Chưa xác nhận được kết quả đặt lịch": "Booking result could not be confirmed",
+  "Kết nối bị gián đoạn. Đơn của bạn có thể đã được tạo. Vui lòng kiểm tra Đơn dịch vụ trước khi đặt lại.": "The connection was interrupted. Your booking may have been created. Please check your bookings before booking again.",
   "LỊCH LÀM": "SCHEDULE",
+  "Chưa có lịch": "Not scheduled yet",
   "NGÀY ĐẶT": "BOOKED ON",
   "Đổi mật khẩu thành công!": "Password changed successfully!",
   "Bạn có thể đăng nhập lại bằng mật khẩu mới.": "You can sign in again with your new password.",
