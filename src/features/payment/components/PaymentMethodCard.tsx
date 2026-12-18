@@ -12,7 +12,6 @@ type Props = {
   disabled: boolean;
   onSetDefault: (method: PaymentMethod) => void;
   onDelete: (method: PaymentMethod) => void;
-  onVerify: (method: PaymentMethod) => void;
 };
 
 export default function PaymentMethodCard({
@@ -20,34 +19,9 @@ export default function PaymentMethodCard({
   disabled,
   onSetDefault,
   onDelete,
-  onVerify,
 }: Props) {
   const { t } = useTranslation();
   const { COLORS, GRADIENTS, SHADOWS } = useAppTheme();
-
-  const verified = method.verification_status === "VERIFIED";
-  const sandboxVerified = method.verification_status === "SANDBOX_VERIFIED";
-  const failed = method.verification_status === "FAILED";
-  const pending = method.verification_status === "PENDING";
-
-  const statusLabel = verified
-    ? t("\u0110\u00e3 x\u00e1c minh")
-    : sandboxVerified
-      ? t("Ch\u01b0a d\u00f9ng \u0111\u1ec3 r\u00fat ti\u1ec1n")
-      : failed
-        ? t("X\u00e1c minh th\u1ea5t b\u1ea1i")
-        : pending
-          ? t("\u0110ang x\u00e1c minh")
-          : t("Ch\u01b0a x\u00e1c minh");
-  const statusIcon = verified ? "check-circle" : failed ? "x-circle" : "clock";
-  const statusColor = verified ? COLORS.success : failed ? COLORS.danger : COLORS.accentDark;
-  const statusBg = verified ? COLORS.successLight : failed ? COLORS.dangerLight : COLORS.accentLight;
-
-  const verifyLabel = pending
-    ? t("Ti\u1ebfp t\u1ee5c x\u00e1c minh")
-    : sandboxVerified
-      ? t("X\u00e1c minh l\u1ea1i")
-      : t("X\u00e1c minh");
 
   const softBtn = {
     flex: 1,
@@ -104,29 +78,16 @@ export default function PaymentMethodCard({
         </LinearGradient>
 
         <View style={{ padding: 14 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: statusBg }}>
-            <Feather name={statusIcon} size={15} color={statusColor} />
-            <Text style={{ flex: 1, marginLeft: 8, fontSize: 12.5, fontWeight: "700", color: statusColor }}>
-              {statusLabel}
+          <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: COLORS.primaryLight }}>
+            <Feather name="save" size={15} color={COLORS.primaryDark} />
+            <Text style={{ flex: 1, marginLeft: 8, fontSize: 12.5, fontWeight: "700", color: COLORS.primaryDark }}>
+              {t("Đã lưu tài khoản")}
             </Text>
           </View>
 
           {/* row-vd */}
           <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
 
-          {!verified && (
-            <TouchableOpacity
-              onPress={() => onVerify(method)}
-              disabled={disabled}
-              activeOpacity={0.85}
-              style={[softBtn, { backgroundColor: COLORS.primaryFill }]}
-            >
-              <Feather name={pending ? "refresh-cw" : "shield"} size={16} color={COLORS.white} />
-              <Text numberOfLines={1} style={{ marginLeft: 8, fontSize: 14, fontWeight: "700", color: COLORS.white }}>
-                {verifyLabel}
-              </Text>
-            </TouchableOpacity>
-          )}
             <TouchableOpacity
               onPress={() => onDelete(method)}
               disabled={disabled}
